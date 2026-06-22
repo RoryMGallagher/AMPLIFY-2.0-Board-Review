@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMPLIFY 2.0 — Board Strategy Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Roboto+Condensed:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Roboto',sans-serif;font-weight:400;background:#f6f5f7;color:#1a1a1a;line-height:1.6}
+
+.site-header{background:#fff;padding:2.5rem 2rem 2rem;text-align:center;position:relative;border-bottom:1px solid rgba(0,0,0,.08)}
+.logo{font-family:'Roboto Condensed',sans-serif;font-weight:900;font-size:.8rem;letter-spacing:.25em;text-transform:uppercase;color:#831672;margin-bottom:.9rem}
+.site-header h1{font-family:'Roboto Condensed',sans-serif;font-weight:900;font-size:clamp(1.8rem,4vw,2.6rem);text-transform:uppercase;letter-spacing:.04em;line-height:1.1;color:#1a1a1a}
+.site-header .sub{font-size:.92rem;color:rgba(0,0,0,.5);margin-top:.7rem;max-width:540px;margin-left:auto;margin-right:auto}
+
+.settled-banner{background:#fff;border-left:4px solid #00c48c;padding:1.2rem 1.6rem;margin:2rem auto 0;border-radius:0 8px 8px 0;max-width:820px}
+.settled-banner h3{font-size:.72rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#00875f;margin-bottom:.5rem}
+.settled-banner ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.settled-banner li{font-size:.82rem;color:#1a1a1a;background:#f0faf5;border:1px solid rgba(0,196,140,.25);border-radius:99px;padding:3px 12px}
+
+.wrap{max-width:820px;margin:0 auto;padding:2.5rem 1.5rem 5rem}
+
+.part-header{margin:3rem 0 1.25rem}
+.part-header h2{font-family:'Roboto Condensed',sans-serif;font-weight:900;font-size:1.5rem;text-transform:uppercase;letter-spacing:.04em;color:#831672}
+.part-header .qnum{font-size:.7rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(131,22,114,.45);margin-bottom:.3rem}
+
+.card{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:1.2rem 1.4rem;margin-bottom:.8rem;transition:border-color .2s}
+.card:hover{border-color:rgba(131,22,114,.22)}
+.poles{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:6px}
+.pole-l .pt,.pole-r .pt{font-size:.88rem;font-weight:500;color:#1a1a1a}
+.pole-r .pt{text-align:right}
+.pole-l .pd,.pole-r .pd{font-size:.74rem;color:rgba(0,0,0,.42);margin-top:2px;line-height:1.4}
+.pole-r .pd{text-align:right}
+
+.srow{display:flex;align-items:center;gap:10px;margin:6px 0 6px}
+.srow input[type=range]{flex:1;-webkit-appearance:none;height:3px;background:rgba(0,0,0,.12);border-radius:99px;outline:none;cursor:pointer}
+.srow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#831672;cursor:pointer;border:2px solid #f6f5f7;transition:transform .15s}
+.srow input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+.scale-nums{display:flex;justify-content:space-between;padding:0 1px;margin-bottom:8px}
+.scale-nums span{font-size:.7rem;color:rgba(0,0,0,.3);width:20%;text-align:center}
+.scale-nums span:first-child{text-align:left}
+.scale-nums span:last-child{text-align:right}
+
+.reason-wrap{position:relative;margin-top:4px}
+.reason-wrap textarea{width:100%;background:rgba(0,0,0,.03);border:1px solid rgba(0,0,0,.09);border-radius:6px;color:rgba(0,0,0,.8);font-family:'Roboto',sans-serif;font-size:.8rem;padding:8px 42px 8px 10px;resize:none;height:48px;line-height:1.5;transition:border-color .2s}
+.reason-wrap textarea::placeholder{color:rgba(0,0,0,.22)}
+.reason-wrap textarea:focus{outline:none;border-color:rgba(131,22,114,.35)}
+.char-count{position:absolute;right:8px;bottom:7px;font-size:.68rem;color:rgba(0,0,0,.22);pointer-events:none}
+.char-count.near{color:rgba(200,140,0,.6)}
+.char-count.full{color:rgba(200,0,60,.7)}
+
+.reflect-card{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:1.3rem 1.4rem;margin-bottom:.8rem}
+.rlabel{font-size:.9rem;font-weight:500;color:#1a1a1a;margin-bottom:4px}
+.rdesc{font-size:.78rem;color:rgba(0,0,0,.42);margin-bottom:10px;line-height:1.5}
+.reflect-card textarea{width:100%;background:rgba(0,0,0,.03);border:1px solid rgba(0,0,0,.09);border-radius:6px;color:rgba(0,0,0,.8);font-family:'Roboto',sans-serif;font-size:.85rem;padding:10px 12px;resize:vertical;min-height:90px;line-height:1.65;transition:border-color .2s}
+.reflect-card textarea:focus{outline:none;border-color:rgba(131,22,114,.35)}
+.reflect-card textarea::placeholder{color:rgba(0,0,0,.2)}
+
+/* QV */
+.charter-panel{background:#fff;border:1px solid rgba(131,22,114,.15);border-radius:12px;padding:1.5rem 1.75rem;margin-bottom:1.5rem}
+.charter-panel h3{font-family:'Roboto Condensed',sans-serif;font-weight:700;font-size:1rem;text-transform:uppercase;letter-spacing:.06em;color:#831672;margin-bottom:.75rem}
+.charter-intro{font-size:.87rem;color:rgba(0,0,0,.62);line-height:1.7;margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px solid rgba(0,0,0,.07)}
+.charter-note{font-size:.78rem;color:rgba(0,0,0,.38);font-style:italic;margin-top:.75rem}
+.vbtn{width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(0,0,0,.18);background:transparent;color:#1a1a1a;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;line-height:1}
+.vbtn:hover:not(:disabled){border-color:#831672;color:#831672;background:rgba(131,22,114,.06)}
+.vbtn:disabled{opacity:.22;cursor:default}
+.warn{font-size:.82rem;color:#c0003c;min-height:1.1rem;margin-bottom:.4rem}
+
+.part-divider{border:none;border-top:1px solid rgba(0,0,0,.07);margin:3rem 0 0}
+
+.submit-area{margin-top:2.5rem;text-align:center}
+.submit-btn{display:inline-block;background:#831672;color:#fff;font-family:'Roboto Condensed',sans-serif;font-weight:900;font-size:.88rem;letter-spacing:.1em;text-transform:uppercase;padding:13px 30px;border-radius:99px;border:none;cursor:pointer;transition:all .18s}
+.submit-btn:hover{background:#6a1060;transform:translateY(-1px)}
+.submit-note{font-size:.76rem;color:rgba(0,0,0,.35);margin-top:9px}
+
+footer{text-align:center;padding:2rem 1rem;font-size:.74rem;color:rgba(0,0,0,.25);border-top:1px solid rgba(0,0,0,.07)}
+
+@media(max-width:520px){
+  .poles{grid-template-columns:1fr}
+  .pole-r .pt,.pole-r .pd{text-align:left}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">AMPLIFY</div>
+  <h1>Board Strategy Review<br>AMPLIFY 2.0</h1>
+  <p class="sub">Help us get clarity to move forward with pace. Takes no more than 15 minutes.</p>
+</header>
+
+<div style="background:#f6f5f7;padding:1.5rem 1.5rem 0">
+  <div class="settled-banner">
+    <h3>Already decided — not up for debate</h3>
+    <ul>
+      <li>Lean, campaign-focused organisation</li>
+      <li>Outsider strategy — driving change from outside</li>
+      <li>AMPLIFY has a clear philosophical position</li>
+      <li>Team restructured to reflect new model</li>
+    </ul>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- Q1 -->
+  <div class="part-header">
+    <div class="qnum">Question 1 of 4</div>
+    <h2>What do we stand for?</h2>
+  </div>
+
+  <div class="card" data-dim="Politics" data-left="Fiercely non-partisan" data-right="Comfortable with a political home">
+    <div class="poles">
+      <div class="pole-l"><div class="pt">Fiercely non-partisan</div><div class="pd">We work with any party that supports the agenda</div></div>
+      <div class="pole-r"><div class="pt">Comfortable with a political home</div><div class="pd">Comfortable being associated with a political tradition; own it</div></div>
+    </div>
+    <div class="srow"><input type="range" min="1" max="5" step="1" value="3"></div>
+    <div class="scale-nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+    <div class="reason-wrap"><textarea maxlength="140" placeholder="Why did you land here? (140 chars)"></textarea><span class="char-count">0/140</span></div>
+  </div>
+
+  <div class="card" data-dim="Constituency base" data-left="Broad community membership" data-right="Narrower, strongly aligned constituency">
+    <div class="poles">
+      <div class="pole-l"><div class="pt">Broad community membership</div><div class="pd">Many voices; grassroots legitimacy; accountability to a wide base</div></div>
+      <div class="pole-r"><div class="pt">Narrower, strongly aligned constituency</div><div class="pd">Smaller but highly motivated and strongly aligned base</div></div>
+    </div>
+    <div class="srow"><input type="range" min="1" max="5" step="1" value="3"></div>
+    <div class="scale-nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+    <div class="reason-wrap"><textarea maxlength="140" placeholder="Why did you land here? (140 chars)"></textarea><span class="char-count">0/140</span></div>
+  </div>
+
+  <div class="card" data-dim="Issue breadth" data-left="Narrower focus: Prosperity / aspiration" data-right="Broad church across all pillars">
+    <div class="poles">
+      <div class="pole-l"><div class="pt">Narrower focus: Prosperity / aspiration</div><div class="pd">Depth over breadth; prove the model first</div></div>
+      <div class="pole-r"><div class="pt">Broad church across all pillars</div><div class="pd">Prosecute the full charter from the start</div></div>
+    </div>
+    <div class="srow"><input type="range" min="1" max="5" step="1" value="3"></div>
+    <div class="scale-nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+    <div class="reason-wrap"><textarea maxlength="140" placeholder="Why did you land here? (140 chars)"></textarea><span class="char-count">0/140</span></div>
+  </div>
+
+  <div class="card" data-dim="Tone" data-left="Harness frustrations" data-right="Optimistic vision">
+    <div class="poles">
+      <div class="pole-l"><div class="pt">Harness frustrations</div><div class="pd">The country is going in the wrong direction; harness that energy to drive change</div></div>
+      <div class="pole-r"><div class="pt">Optimistic vision</div><div class="pd">Build on what's great about Australia; campaign on aspiration and possibility</div></div>
+    </div>
+    <div class="srow"><input type="range" min="1" max="5" step="1" value="3"></div>
+    <div class="scale-nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+    <div class="reason-wrap"><textarea maxlength="140" placeholder="Why did you land here? (140 chars)"></textarea><span class="char-count">0/140</span></div>
+  </div>
+
+  <div class="card" data-dim="Nuance" data-left="Bold and direct" data-right="Balanced and nuanced">
+    <div class="poles">
+      <div class="pole-l"><div class="pt">Bold and direct</div><div class="pd">Take clear positions; say what we mean without qualification</div></div>
+      <div class="pole-r"><div class="pt">Balanced and nuanced</div><div class="pd">Acknowledge complexity; build broad credibility across different perspectives</div></div>
+    </div>
+    <div class="srow"><input type="range" min="1" max="5" step="1" value="3"></div>
+    <div class="scale-nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+    <div class="reason-wrap"><textarea maxlength="140" placeholder="Why did you land here? (140 chars)"></textarea><span class="char-count">0/140</span></div>
+  </div>
+
+  <hr class="part-divider">
+
+  <!-- Q2 -->
+  <div class="part-header">
+    <div class="qnum">Question 2 of 4</div>
+    <h2>What does success look like?</h2>
+  </div>
+
+  <div class="card" data-dim="Success measure" data-left="Shape agenda and public discourse" data-right="Policy implementation wins">
+    <div class="poles">
+      <div class="pole-l"><div class="pt">Shape agenda and public discourse</div><div class="pd">We move what's thinkable; politicians and media follow our framing</div></div>
+      <div class="pole-r"><div class="pt">Policy implementation wins</div><div class="pd">Named reforms passed; measurable legislative or regulatory change</div></div>
+    </div>
+    <div class="srow"><input type="range" min="1" max="5" step="1" value="3"></div>
+    <div class="scale-nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+    <div class="reason-wrap"><textarea maxlength="140" placeholder="Why did you land here? (140 chars)"></textarea><span class="char-count">0/140</span></div>
+  </div>
+
+  <div class="card" data-dim="Campaign target" data-left="Public opinion" data-right="Political decision-makers">
+    <div class="poles">
+      <div class="pole-l"><div class="pt">Public opinion</div><div class="pd">We move the public; politicians respond to that pressure</div></div>
+      <div class="pole-r"><div class="pt">Political decision-makers</div><div class="pd">We target ministers and key influencers directly</div></div>
+    </div>
+    <div class="srow"><input type="range" min="1" max="5" step="1" value="3"></div>
+    <div class="scale-nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+    <div class="reason-wrap"><textarea maxlength="140" placeholder="Why did you land here? (140 chars)"></textarea><span class="char-count">0/140</span></div>
+  </div>
+
+  <div class="card" data-dim="Mobilisation" data-left="Grassroots / bottom-up campaigning" data-right="Key influential voices supporting AMPLIFY">
+    <div class="poles">
+      <div class="pole-l"><div class="pt">Grassroots / bottom-up campaigning</div><div class="pd">Direct action and community mobilisation; pressure from below</div></div>
+      <div class="pole-r"><div class="pt">Key influential voices supporting AMPLIFY</div><div class="pd">Credible opinion-setters and institutional allies amplify our message</div></div>
+    </div>
+    <div class="srow"><input type="range" min="1" max="5" step="1" value="3"></div>
+    <div class="scale-nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+    <div class="reason-wrap"><textarea maxlength="140" placeholder="Why did you land here? (140 chars)"></textarea><span class="char-count">0/140</span></div>
+  </div>
+
+  <div class="card" data-dim="Recognition" data-left="AMPLIFY seen as key influencer" data-right="AMPLIFY operates in background">
+    <div class="poles">
+      <div class="pole-l"><div class="pt">AMPLIFY seen as key influencer</div><div class="pd">We are visible; our brand is the credibility signal</div></div>
+      <div class="pole-r"><div class="pt">AMPLIFY operates in background</div><div class="pd">We make things happen behind the scenes; others take the spotlight</div></div>
+    </div>
+    <div class="srow"><input type="range" min="1" max="5" step="1" value="3"></div>
+    <div class="scale-nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+    <div class="reason-wrap"><textarea maxlength="140" placeholder="Why did you land here? (140 chars)"></textarea><span class="char-count">0/140</span></div>
+  </div>
+
+  <div class="reflect-card">
+    <div class="rlabel">Describe what success looks like in 1 year — and what are our KPIs?</div>
+    <div class="rdesc">Be specific. What would you point to as evidence we're on track?</div>
+    <textarea placeholder="Your response..."></textarea>
+  </div>
+
+  <hr class="part-divider">
+
+  <!-- Q3 -->
+  <div class="part-header">
+    <div class="qnum">Question 3 of 4</div>
+    <h2>What are the paths to getting there?</h2>
+  </div>
+
+  <div class="card" data-dim="AMPLIFY role" data-left="Lead from front" data-right="Convene and coordinate">
+    <div class="poles">
+      <div class="pole-l"><div class="pt">Lead from front</div><div class="pd">AMPLIFY is the public face; we drive the campaigns</div></div>
+      <div class="pole-r"><div class="pt">Convene and coordinate</div><div class="pd">We bring others together; allied organisations take the spotlight</div></div>
+    </div>
+    <div class="srow"><input type="range" min="1" max="5" step="1" value="3"></div>
+    <div class="scale-nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+    <div class="reason-wrap"><textarea maxlength="140" placeholder="Why did you land here? (140 chars)"></textarea><span class="char-count">0/140</span></div>
+  </div>
+
+  <div class="card" data-dim="Coalition" data-left="Build a motivated constituency" data-right="Partner with existing organisations">
+    <div class="poles">
+      <div class="pole-l"><div class="pt">Build a motivated constituency</div><div class="pd">Grow AMPLIFY's direct base; grassroots mobilisation; own the relationships</div></div>
+      <div class="pole-r"><div class="pt">Partner with existing organisations</div><div class="pd">Leverage networks that already exist; achieve impact faster</div></div>
+    </div>
+    <div class="srow"><input type="range" min="1" max="5" step="1" value="3"></div>
+    <div class="scale-nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+    <div class="reason-wrap"><textarea maxlength="140" placeholder="Why did you land here? (140 chars)"></textarea><span class="char-count">0/140</span></div>
+  </div>
+
+  <div class="card" data-dim="Research role" data-left="Evidence and ideas generation" data-right="Influence through campaign effectiveness">
+    <div class="poles">
+      <div class="pole-l"><div class="pt">Evidence and ideas generation</div><div class="pd">Produce new analysis and evidence that shifts the terms of debate</div></div>
+      <div class="pole-r"><div class="pt">Influence through campaign effectiveness</div><div class="pd">Focus on making ideas campaign-ready; cut-through over depth</div></div>
+    </div>
+    <div class="srow"><input type="range" min="1" max="5" step="1" value="3"></div>
+    <div class="scale-nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+    <div class="reason-wrap"><textarea maxlength="140" placeholder="Why did you land here? (140 chars)"></textarea><span class="char-count">0/140</span></div>
+  </div>
+
+  <div class="card" data-dim="Strategy lane" data-left="Outsider campaigner" data-right="Insider influence">
+    <div class="poles">
+      <div class="pole-l"><div class="pt">Outsider campaigner</div><div class="pd">Public opinion, media and networks — target pressure points for change</div></div>
+      <div class="pole-r"><div class="pt">Insider influence</div><div class="pd">Ministerial briefings, inquiries, elite networks; quiet but direct</div></div>
+    </div>
+    <div class="srow"><input type="range" min="1" max="5" step="1" value="3"></div>
+    <div class="scale-nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+    <div class="reason-wrap"><textarea maxlength="140" placeholder="Why did you land here? (140 chars)"></textarea><span class="char-count">0/140</span></div>
+  </div>
+
+  <div class="card" data-dim="System change" data-left="Radically change the system" data-right="Work within the system">
+    <div class="poles">
+      <div class="pole-l"><div class="pt">Radically change the system</div><div class="pd">The current system is broken; disruption is the only path to real change</div></div>
+      <div class="pole-r"><div class="pt">Work within the system</div><div class="pd">Work with institutions and incentives to drive durable progress</div></div>
+    </div>
+    <div class="srow"><input type="range" min="1" max="5" step="1" value="3"></div>
+    <div class="scale-nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+    <div class="reason-wrap"><textarea maxlength="140" placeholder="Why did you land here? (140 chars)"></textarea><span class="char-count">0/140</span></div>
+  </div>
+
+  <div class="reflect-card">
+    <div class="rlabel">Where do we get our legitimacy?</div>
+    <div class="rdesc">What gives AMPLIFY the right to prosecute this agenda? Relationships, community, credibility, track record.</div>
+    <textarea placeholder="Your response..."></textarea>
+  </div>
+
+  <hr class="part-divider">
+
+  <!-- Q4 -->
+  <div class="part-header">
+    <div class="qnum">Question 4 of 4</div>
+    <h2>Approach to relaunching?</h2>
+  </div>
+
+  <div class="card" data-dim="Board involvement" data-left="Full board involvement" data-right="Delegate to Chair and management">
+    <div class="poles">
+      <div class="pole-l"><div class="pt">Full board involvement</div><div class="pd">All board voices in; broader buy-in on key decisions</div></div>
+      <div class="pole-r"><div class="pt">Delegate to Chair and management</div><div class="pd">Speed and clarity; board ratifies rather than debates</div></div>
+    </div>
+    <div class="srow"><input type="range" min="1" max="5" step="1" value="3"></div>
+    <div class="scale-nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+    <div class="reason-wrap"><textarea maxlength="140" placeholder="Why did you land here? (140 chars)"></textarea><span class="char-count">0/140</span></div>
+  </div>
+
+  <div class="card" data-dim="Clarity vs pace" data-left="Clarity first" data-right="Pace first">
+    <div class="poles">
+      <div class="pole-l"><div class="pt">Clarity first</div><div class="pd">Get the model fully resolved before going public with 2.0</div></div>
+      <div class="pole-r"><div class="pt">Pace first</div><div class="pd">Move now; refine in public; don't let perfect block progress</div></div>
+    </div>
+    <div class="srow"><input type="range" min="1" max="5" step="1" value="3"></div>
+    <div class="scale-nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+    <div class="reason-wrap"><textarea maxlength="140" placeholder="Why did you land here? (140 chars)"></textarea><span class="char-count">0/140</span></div>
+  </div>
+
+  <div class="card" data-dim="Charter vs policy" data-left="Compelling Charter is enough" data-right="Signature policies pre-launch">
+    <div class="poles">
+      <div class="pole-l"><div class="pt">Compelling Charter is enough</div><div class="pd">Launch on values; specific policy positions develop over time</div></div>
+      <div class="pole-r"><div class="pt">Signature policies pre-launch</div><div class="pd">Identify signature policies and develop clear positions before we go public</div></div>
+    </div>
+    <div class="srow"><input type="range" min="1" max="5" step="1" value="3"></div>
+    <div class="scale-nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+    <div class="reason-wrap"><textarea maxlength="140" placeholder="Why did you land here? (140 chars)"></textarea><span class="char-count">0/140</span></div>
+  </div>
+
+  <div class="card" data-dim="Profile building" data-left="Subtle evolution" data-right="Big bang relaunch">
+    <div class="poles">
+      <div class="pole-l"><div class="pt">Subtle evolution</div><div class="pd">Build on AMPLIFY equity; gradual shift in tone and positioning</div></div>
+      <div class="pole-r"><div class="pt">Big bang relaunch</div><div class="pd">Clean public break; emphasise the difference from 1.0</div></div>
+    </div>
+    <div class="srow"><input type="range" min="1" max="5" step="1" value="3"></div>
+    <div class="scale-nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+    <div class="reason-wrap"><textarea maxlength="140" placeholder="Why did you land here? (140 chars)"></textarea><span class="char-count">0/140</span></div>
+  </div>
+
+  <div class="reflect-card">
+    <div class="rlabel">What are the biggest drivers of success for 2.0?</div>
+    <div class="rdesc">What are the 2–3 things that will most determine whether this works?</div>
+    <textarea placeholder="Your response..."></textarea>
+  </div>
+
+  <hr class="part-divider">
+
+  <!-- CHARTER + QV -->
+  <div class="part-header">
+    <div class="qnum">Prioritisation</div>
+    <h2>Which charter areas should AMPLIFY focus on?</h2>
+  </div>
+
+  <div class="charter-panel">
+    <p class="charter-intro">As a country we are headed in the wrong direction. We know it and we don't know what to do about it. AMPLIFY exists as a community to help reignite our country. Real wages are lower than they were in 2019. Education standards declining. Productivity growth the weakest in sixty years. Housing affordability at record lows. Only 16% of Australians believe the next generation will have more opportunity than they did.<br><br>AMPLIFY exists to identify the best ideas to get Australia back on track and to campaign for those ideas.</p>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;flex-wrap:wrap;gap:8px">
+      <div style="font-size:.72rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:rgba(0,0,0,.4)">Allocate 10 votes — where can AMPLIFY make the most difference?</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="font-size:.78rem;color:rgba(0,0,0,.45)">Votes remaining</div>
+        <div style="font-family:'Roboto Condensed',sans-serif;font-weight:900;font-size:1.5rem;color:#831672;min-width:28px;text-align:right" id="votes-left">10</div>
+      </div>
+    </div>
+
+    <div id="qv-options"></div>
+    <div class="warn" id="warn"></div>
+    <p class="charter-note">This is a starting point, not a finishing point. AMPLIFY's job is to drive the debate back to the radical centre and help reignite Australia.</p>
+  </div>
+
+  <div class="submit-area">
+    <p class="submit-note" style="margin-bottom:10px">When done, click submit to send your responses to Martin.</p>
+    <button class="submit-btn" onclick="submitForm()">Submit responses</button>
+    <p class="submit-note" id="submit-msg"></p>
+  </div>
+
+</div>
+
+<footer>AMPLIFY — amplifyaus.org — Confidential board document</footer>
+
+<script>
+const QV_OPTS=[
+  {id:'p1',title:'Prosperity',desc:'National productivity, aspiration, economic incentives and entrepreneurship.'},
+  {id:'p2',title:'Fairness',desc:'Opportunity for all Australians regardless of background; reducing entrenched disadvantage.'},
+  {id:'p3',title:'Celebrating our history',desc:"First Australians' history, reconciliation; protecting liberal democratic values."},
+  {id:'p4',title:'Embracing the future',desc:'Technology, geopolitics, climate — building national resilience for rapid change.'},
+  {id:'p5',title:'An educated Australia',desc:'Education standards, curriculum reform, 21st century skills.'},
+  {id:'p6',title:'Affordable housing',desc:'Supply reform, planning, affordability for buyers and renters.'},
+  {id:'p7',title:'Social cohesion',desc:'Shared values, respect, countering forces that undermine the social fabric.'},
+  {id:'p8',title:'Government we need',desc:'Integrity, policy quality and delivery from government and public service.'},
+];
+
+const TOTAL_VOTES=10;
+const votes={p1:0,p2:0,p3:0,p4:0,p5:0,p6:0,p7:0,p8:0};
+const totalUsed=()=>Object.values(votes).reduce((a,b)=>a+b,0);
+const rem=()=>TOTAL_VOTES-totalUsed();
+
+function renderQV(){
+  const el=document.getElementById('qv-options');
+  el.innerHTML='';
+  QV_OPTS.forEach((opt,i)=>{
+    const v=votes[opt.id];
+    const pct=Math.round(v/TOTAL_VOTES*100);
+    const canAdd=rem()>0;
+    const canRm=v>0;
+    const d=document.createElement('div');
+    d.style.cssText='display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.07)';
+    if(i===QV_OPTS.length-1)d.style.borderBottom='none';
+    d.innerHTML=`<div>
+      <div style="font-size:.85rem;font-weight:500;color:#1a1a1a;margin-bottom:2px"><span style="font-size:.68rem;font-weight:500;color:#831672;letter-spacing:.06em;text-transform:uppercase;margin-right:6px">${i+1}</span>${opt.title}</div>
+      <div style="font-size:.75rem;color:rgba(0,0,0,.45);line-height:1.4;margin-bottom:6px">${opt.desc}</div>
+      <div style="height:3px;background:rgba(0,0,0,.07);border-radius:99px;overflow:hidden;width:100%"><div style="height:100%;background:#831672;border-radius:99px;width:${pct}%;transition:width .2s"></div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;padding-top:2px;flex-shrink:0">
+      <button class="vbtn" onclick="cv('${opt.id}',-1)" ${canRm?'':'disabled'}>−</button>
+      <div style="font-size:1.1rem;font-weight:500;color:#1a1a1a;min-width:18px;text-align:center">${v}</div>
+      <button class="vbtn" onclick="cv('${opt.id}',1)" ${canAdd?'':'disabled'}>+</button>
+    </div>`;
+    el.appendChild(d);
+  });
+  document.getElementById('votes-left').textContent=rem();
+}
+
+function cv(id,d){
+  if(d>0){if(rem()<=0){const w=document.getElementById('warn');w.textContent='No votes left — remove from another pillar first.';setTimeout(()=>w.textContent='',2500);return;}votes[id]++;}
+  else{if(votes[id]<=0)return;votes[id]--;}
+  renderQV();
+}
+
+document.querySelectorAll('.card[data-dim]').forEach(card=>{
+  const ta=card.querySelector('textarea');
+  const cc=card.querySelector('.char-count');
+  if(ta&&cc){ta.addEventListener('input',()=>{const n=ta.value.length;cc.textContent=n+'/140';cc.className='char-count'+(n>=130?' near':'')+(n>=140?' full':'');});}
+});
+
+function submitForm(){
+  const btn=document.querySelector('.submit-btn');
+  const msg=document.getElementById('submit-msg');
+  const data={};
+
+  document.querySelectorAll('.card[data-dim]').forEach(card=>{
+    const inp=card.querySelector('input[type=range]');
+    const ta=card.querySelector('textarea');
+    const dim=card.dataset.dim;
+    if(inp) data[dim+' (1–5)']=inp.value+' | '+card.dataset.left+' → '+card.dataset.right;
+    if(ta&&ta.value.trim()) data[dim+' — reasoning']=ta.value.trim();
+  });
+
+  document.querySelectorAll('.reflect-card').forEach(card=>{
+    const label=card.querySelector('.rlabel');
+    const ta=card.querySelector('textarea');
+    if(label&&ta&&ta.value.trim()) data[label.textContent.trim()]=ta.value.trim();
+  });
+
+  QV_OPTS.forEach(opt=>{
+    data['Charter vote — '+opt.title]=votes[opt.id];
+  });
+
+  btn.disabled=true;
+  btn.textContent='Sending...';
+
+  fetch('https://formspree.io/f/xnjkqqde',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Accept':'application/json'},
+    body:JSON.stringify(data)
+  })
+  .then(r=>r.json())
+  .then(r=>{
+    if(r.ok||r.next){
+      btn.textContent='Submitted ✓';
+      btn.style.background='#00875f';
+      msg.textContent='Your responses have been sent. Thank you.';
+    } else { throw new Error(); }
+  })
+  .catch(()=>{
+    btn.disabled=false;
+    btn.textContent='Submit responses';
+    msg.style.color='#c0003c';
+    msg.textContent='Something went wrong — please try again.';
+  });
+}
+
+renderQV();
+</script>
+</body>
+</html>
